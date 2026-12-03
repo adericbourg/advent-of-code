@@ -1,0 +1,4 @@
+# Tells the editor's language server where shared modules (Aoc) live.
+cradle:
+  direct:
+    arguments: ["-i."]
