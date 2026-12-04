@@ -1,12 +1,12 @@
 module Main where
 
-import Data.Map (Map)
+import Data.Map.Strict (Map)
 import Data.Map.Strict qualified as Map
 
 import Aoc (readInput)
 
 data Waypoint = Red | Orange | Yellow | Green | Blue | Violet
-  deriving (Show, Eq, Enum, Bounded, Ord)
+  deriving (Show, Eq, Ord, Enum, Bounded)
 
 prev :: (Eq a, Enum a, Bounded a) => a -> a
 prev w 
@@ -43,9 +43,11 @@ part2 (startPoint : waypoints)  = go startPoint startPoint (frequencies waypoint
     go :: Waypoint -> Waypoint -> Map Waypoint Int -> Int -> Int
     go pos candidate freq dist
       | Map.null freq = dist
-      | Just _ <- Map.lookup candidate freq = go candidate candidate (removeOne candidate freq) (dist + distance pos candidate)
+      | Map.member candidate freq = dist + go candidate candidate updatedFreq (distance pos candidate)
       | otherwise = go pos (prev candidate) freq dist
-    removeOne w m = Map.update (\n -> if n > 1 then Just (n - 1) else Nothing) w m
+      where
+        updatedFreq = removeOne candidate freq
+    removeOne = Map.update (\n -> if n > 1 then Just (n - 1) else Nothing)
 
 parse :: String -> Either String [Waypoint]
 parse = traverse toWaypoint . sanitize
@@ -59,7 +61,7 @@ parse = traverse toWaypoint . sanitize
       'g' -> Right Green
       'b' -> Right Blue
       'v' -> Right Violet
-      _ -> Left ("Invalid waypoint: " ++ [c])
+      _ -> Left ("Invalid waypoint: " ++ show c)
 
 main :: IO ()
 main = do
