@@ -1,9 +1,17 @@
 module Main where
 
+import Data.Map (Map)
+import Data.Map.Strict qualified as Map
+
 import Aoc (readInput)
 
 data Waypoint = Red | Orange | Yellow | Green | Blue | Violet
-  deriving (Show, Eq, Enum, Bounded)
+  deriving (Show, Eq, Enum, Bounded, Ord)
+
+prev :: (Eq a, Enum a, Bounded a) => a -> a
+prev w 
+  | w == minBound = maxBound
+  | otherwise = pred w
 
 next :: (Eq a, Enum a, Bounded a) => a -> a
 next w
@@ -18,12 +26,26 @@ distance src dst = go (next src) dst 1
       | w1 == w2 = acc
       | otherwise = go (next w1) w2 (acc + 1)
 
+frequencies :: [Waypoint] -> Map Waypoint Int
+frequencies ws = Map.fromListWith (+) [(w, 1) | w <- ws]
+
 part1 :: [Waypoint] -> Int
 part1 = foldl' step 0 . pair
   where
     pair :: [Waypoint] -> [(Waypoint, Waypoint)]
     pair xs = zip xs (drop 1 xs)
     step acc (w1, w2) = acc + distance w1 w2
+
+part2 :: [Waypoint] -> Int
+part2 [] = 0
+part2 (startPoint : waypoints)  = go startPoint startPoint (frequencies waypoints) 0
+  where
+    go :: Waypoint -> Waypoint -> Map Waypoint Int -> Int -> Int
+    go pos candidate freq dist
+      | Map.null freq = dist
+      | Just _ <- Map.lookup candidate freq = go candidate candidate (removeOne candidate freq) (dist + distance pos candidate)
+      | otherwise = go pos (prev candidate) freq dist
+    removeOne w m = Map.update (\n -> if n > 1 then Just (n - 1) else Nothing) w m
 
 parse :: String -> Either String [Waypoint]
 parse = traverse toWaypoint . sanitize
@@ -48,3 +70,4 @@ main = do
     Right waypoints -> do 
       let path = startPoint : waypoints  
       print (part1 path)
+      print (part2 path)
