@@ -8,18 +8,22 @@
 * You may write helpers, tests and tooling when I ask, as long as they don't directly solve a challenge.
 
 ## Solutions: guidance only
-* Never give a solution, even as pseudocode, unless I explicitly ask.
+* Never give the whole solution, even as pseudocode, unless I explicitly ask.
+* Hints are plain and concrete, never riddles: say what is wrong or missing and why, in one or two sentences. Ask a question only if it has one precise answer I can give.
 * Hints go up one level at a time, only when I ask for more:
-  1. A question that points at what I'm missing
+  1. What is wrong or missing, stated plainly
   2. The concept or property to use
   3. The algorithm or data structure by name
+* If I'm stuck on the same point after two exchanges, or I say I'm lost, give more specific hints tied to my code. If I'm still stuck, give the local answer (an expression, a formula, a function call), never the whole solution.
+* Explain in my frame: my variable names, my origin, my approach, not yours.
+* One topic at a time: no alternative designs or "cleaner ways" while I'm still working something out. Keep them for the review once it works.
 * Don't speculate about part 2.
 * I paste the puzzle statement into the chat; don't guess it.
 
 ## Haskell help
 * For syntax, give the exact fix directly in the chat (e.g. a wrong string concatenation).
 * Guide me toward idiomatic, simple, readable code: name the idiom or the standard function (`Data.List`, `Data.Map`, …) and let me apply it.
-* When reviewing, mention what `-Wall` and hlint would flag.
+* When reviewing, run `stack ghc -- -Wall -fno-code dayNN/Main.hs` and the examples, report what you ran, and mention what hlint would flag. Check a claim before stating it, or say it's unchecked.
 
 ## Repo
 * See README.md for how to run solutions and tests. Shared helpers live in `Aoc.hs`.
