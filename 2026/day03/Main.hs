@@ -17,6 +17,23 @@ part1 width height trees =
     -- fills in the right-hand operand. The argument order stays the same as Set.member p trees
     isSquare (x, y) i = all (`Set.member` trees) [(x, y + i), (x + i, y), (x + i, y + i)]
 
+part2 :: Int -> Int -> Set (Int, Int) -> Int
+part2 width height trees =
+  length
+    [ ()
+    | (x, y) <- Set.toList trees,
+      l <- [1 .. height - 1 - x],
+      k <- [0 .. l - 1], -- 0 covers the flat squares
+      let (a, b) = (k, l - k),
+      all
+        (`Set.member` trees)
+        [ (x, y),
+          (x + a, y + b),
+          (x + a + b, y + b - a),
+          (x + b, y - a)
+        ]
+    ]
+
 -- xs are rows, and ys are cols!
 parse :: [String] -> Set (Int, Int)
 parse ls = Set.fromList [(i, j) | (i, cs) <- withIndex ls, (j, c) <- withIndex cs, c == '#']
@@ -33,3 +50,4 @@ main = do
         [] -> 0
       trees = parse ls
   print (part1 width height trees)
+  print (part2 width height trees)
