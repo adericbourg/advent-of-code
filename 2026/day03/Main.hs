@@ -4,41 +4,45 @@ import Aoc (readInputLines)
 import Data.Set (Set)
 import Data.Set qualified as Set
 
-type Offsets = Int -> [Int]
+type Tilts = Int -> [Int]
 
-countSquares :: Offsets -> Int -> Set (Int, Int) -> Int
-countSquares offsetsFor height trees =
+countSquares :: Tilts -> Int -> Set (Int, Int) -> Int
+countSquares tiltsFor height trees =
   length
     [ ()
-    | (x, y) <- Set.toList trees, -- xs are rows, and ys are cols!
-      l <- [1 .. height - 1 - x],
-      k <- offsetsFor l,
-      let (a, b) = (k, l - k),
+    | (r, c) <- Set.toList trees,
+      size <- [1 .. height - 1 - r],
+      tilt <- tiltsFor size,
+      let (dr, dc) = (tilt, size - tilt),
       all
         (`Set.member` trees)
-        [ (x, y),
-          (x + a, y + b),
-          (x + a + b, y + b - a),
-          (x + b, y - a)
+        [ (r, c),
+          (r + dr, c + dc),
+          (r + dr + dc, c + dc - dr),
+          (r + dc, c - dr)
         ]
     ]
 
 part1 :: Int -> Set (Int, Int) -> Int
-part1 = countSquares (const [0])
+part1 = countSquares gridAligned
+  where
+    gridAligned = const [0]
 
 part2 :: Int -> Set (Int, Int) -> Int
-part2 = countSquares (\l -> [0 .. l - 1])
+part2 = countSquares anyRotation
+  where
+    anyRotation size = [0 .. size - 1]
 
 parse :: [String] -> Set (Int, Int)
-parse ls = Set.fromList [(i, j) | (i, cs) <- withIndex ls, (j, c) <- withIndex cs, c == '#']
+parse rows = Set.fromList [(r, c) | (r, row) <- indexed rows, (c, '#') <- indexed row]
   where
-    withIndex :: [a] -> [(Int, a)]
-    withIndex = zip [0 ..]
+    indexed :: [a] -> [(Int, a)]
+    indexed = zip [0 ..]
 
 main :: IO ()
 main = do
-  ls <- readInputLines 3
-  let height = length ls
-      trees = parse ls
+  rows <- readInputLines 3
+  let height = length rows
+      trees = parse rows
   print (part1 height trees)
   print (part2 height trees)
