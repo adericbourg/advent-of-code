@@ -5,21 +5,24 @@ import Data.Set (Set)
 import Data.Set qualified as Set
 
 part1 :: Int -> Int -> Set (Int, Int) -> Int
-part1 width height trees = foldl' step 0 trees
+part1 width height trees =
+  length
+    [ ()
+    | (x, y) <- Set.toList trees,
+      i <- [1 .. min (width - y - 1) (height - x - 1)],
+      isSquare (x, y) i
+    ]
   where
-    step :: Int -> (Int, Int) -> Int
-    step acc (x, y) = acc + length [i | i <- [1 .. min (width - x) (height - y)], isSquare (x, y) i]
-    isSquare :: (Int, Int) -> Int -> Bool
-    -- backticks flip the arguments of Set.member
+    -- turn Set.member into an infix operator with backticks, and the section (`Set.member` trees)
+    -- fills in the right-hand operand. The argument order stays the same as Set.member p trees
     isSquare (x, y) i = all (`Set.member` trees) [(x, y + i), (x + i, y), (x + i, y + i)]
 
+-- xs are rows, and ys are cols!
 parse :: [String] -> Set (Int, Int)
-parse ls = Set.fromList (concatMap parseLine (withIndex ls))
+parse ls = Set.fromList [(i, j) | (i, cs) <- withIndex ls, (j, c) <- withIndex cs, c == '#']
   where
     withIndex :: [a] -> [(Int, a)]
     withIndex = zip [0 ..]
-    parseLine :: (Int, [Char]) -> [(Int, Int)]
-    parseLine (i, cs) = map (\(j, c) -> (i, j)) (filter (\(_, c) -> c == '#') (withIndex cs))
 
 main :: IO ()
 main = do
