@@ -1,6 +1,6 @@
 module Main where
 
-import Aoc (readInputLines)
+import Aoc (readInputLines, readInput)
 import Data.List (find)
 import Data.Map qualified as Map
 import Data.Maybe (fromMaybe)
@@ -20,7 +20,16 @@ minInstructions barcode = fromMaybe len (find canPrint [1 .. len])
 part1 :: [String] -> Int
 part1 barcodes = sum (map minInstructions barcodes)
 
+part2 :: String -> Int
+part2 = minInstructions
+
+trim :: String -> String
+trim = filter (\c -> c /= '\n')
+
 main :: IO ()
 main = do
   barcodes <- readInputLines 4
+  text <- readInput 4
+  let barcode = trim text
   print (part1 barcodes)
+  print (part2 barcode)
