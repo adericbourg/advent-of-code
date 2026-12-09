@@ -31,6 +31,17 @@ press value Backspace = value `div` 10
 part1 :: [Button] -> Int
 part1 buttons = sum $ Set.fromList $ map (foldl' press 0) (sequencesUpTo 3 buttons)
 
+part2 :: [Button] -> Int
+part2 buttons = sum $ reachable (Set.singleton 0) [0]
+  where
+    maxDisplay = 9999
+    reachable :: Set.Set Int -> [Int] -> Set.Set Int
+    reachable visited [] = visited
+    reachable visited (v : rest) = reachable newVisited (Set.toList discovered ++ rest)
+      where
+        discovered = Set.fromList [n | n <- map (press v) buttons, Set.notMember n visited, n <= maxDisplay]
+        newVisited = Set.union visited discovered
+
 removeBrackets :: String -> String
 removeBrackets s = init (drop 1 s)
 
@@ -48,3 +59,4 @@ main = do
   input <- readInput 5
   let buttons = map (parseButton . removeBrackets) (words input)
   print (part1 buttons)
+  print (part2 buttons)
