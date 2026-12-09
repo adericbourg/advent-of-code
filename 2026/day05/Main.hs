@@ -1,34 +1,35 @@
 module Main where
 
-import Data.Char (intToDigit)
-import Numeric (showOct)
-import qualified Data.Set as Set
-
 import Aoc (readInput)
+import Data.Char (intToDigit)
+import Data.Set qualified as Set
+import Numeric (showOct)
 
 data Button = Append Int | Multiply Int | Divide Int | Replace Int Int | Oct | Backspace
   deriving (Show, Eq)
 
-cartesianProduct :: Int -> [Button] -> [[Button]]
-cartesianProduct maxSize buttons = concatMap (sequencesOf buttons) [0 .. maxSize]
+sequencesUpTo :: Int -> [Button] -> [[Button]]
+sequencesUpTo maxSize buttons = concatMap sequencesOf [0 .. maxSize]
   where
-    sequencesOf :: [Button] -> Int -> [[Button]]
-    sequencesOf _ 0 = [[]]
-    sequencesOf bs k = [b : s | b <- bs, s <- sequencesOf bs (k - 1)]
+    sequencesOf :: Int -> [[Button]]
+    sequencesOf 0 = [[]]
+    sequencesOf k = [b : s | b <- buttons, s <- sequencesOf (k - 1)]
 
 press :: Int -> Button -> Int
-press value button = case button of
-  Append i -> case value of
-    0 -> i
-    j -> 10 * j + i
-  Multiply i -> value * i
-  Divide i -> value `div` i
-  Replace src dst -> read (map (\c -> if c == intToDigit src then intToDigit dst else c) (show value))
-  Oct -> read (showOct value "") :: Int
-  Backspace -> value `div` 10
+press value (Append i) = 10 * value + i -- assuming `i` is a single digit
+press value (Multiply i) = value * i
+press value (Divide i) = value `div` i
+press value (Replace src dst) = read (map replaceDigit (show value))
+  where
+    replaceDigit :: Char -> Char
+    replaceDigit c
+      | c == intToDigit src = intToDigit dst
+      | otherwise = c
+press value Oct = read (showOct value "")
+press value Backspace = value `div` 10
 
 part1 :: [Button] -> Int
-part1 input = sum $ Set.fromList $ map (foldl' press 0) (cartesianProduct 3 input)
+part1 buttons = sum $ Set.fromList $ map (foldl' press 0) (sequencesUpTo 3 buttons)
 
 removeBrackets :: String -> String
 removeBrackets s = init (drop 1 s)
@@ -46,5 +47,4 @@ main :: IO ()
 main = do
   input <- readInput 5
   let buttons = map (parseButton . removeBrackets) (words input)
-  print buttons
   print (part1 buttons)
