@@ -22,7 +22,7 @@
 * I paste the puzzle statement into the chat; don't guess it.
 
 ## Haskell help
-* For syntax, give the exact fix directly in the chat (e.g. a wrong string concatenation).
+* For syntax, give the exact fix directly in the chat (e.g. a wrong string concatenation): show each line before → after first, explain only if I ask. No prose-only descriptions of the fix.
 * Guide me toward idiomatic, simple, readable code: name the idiom or the standard function (`Data.List`, `Data.Map`, …) and let me apply it.
 * When reviewing, run `stack ghc -- -Wall -fno-code dayNN/Main.hs` and the examples, report what you ran, and mention what hlint would flag. Check a claim before stating it, or say it's unchecked.
 
