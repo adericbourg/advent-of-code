@@ -1,12 +1,12 @@
 module Main where
 
 import Aoc (readInputLines)
+import Data.List (find, minimumBy)
 import Data.Map (Map)
 import Data.Map qualified as Map
+import Data.Ord (comparing)
 import Data.Set (Set)
 import Data.Set qualified as Set
-import Data.List (minimumBy, find)
-import Data.Ord (comparing)
 
 center :: Map Int (Set Int) -> Int
 center graph
@@ -61,21 +61,24 @@ part2 graph = (fst refC1 + dx, snd refC1 + dy)
     t13 = vector c1 c3
     vector (x1, y1) (x2, y2) = (x2 - x1, y2 - y1)
     transforms =
-      [ (\(x, y) -> (x, y)),
-        (\(x, y) -> (x, -y)),
-        (\(x, y) -> (-x, -y)),
-        (\(x, y) -> (-x, y)),
-        (\(x, y) -> (y, -x)),
-        (\(x, y) -> (-y, -x)),
-        (\(x, y) -> (-y, x)),
-        (\(x, y) -> (y, x))
+      [ \(x, y) -> (x, y),
+        \(x, y) -> (x, -y),
+        \(x, y) -> (-x, -y),
+        \(x, y) -> (-x, y),
+        \(x, y) -> (y, -x),
+        \(x, y) -> (-y, -x),
+        \(x, y) -> (-y, x),
+        \(x, y) -> (y, x)
       ]
     (firstCorner, secondCorner) = corners graph
-    dA = distances graph firstCorner -- (x + y)
-    dB = distances graph secondCorner -- (n - x) + y
-    n = dA Map.! secondCorner -- number of wires along one edge of the grid
+    fromFirst = distances graph firstCorner -- (x + y)
+    fromSecond = distances graph secondCorner -- (n - x) + y
+    n = fromFirst Map.! secondCorner -- number of wires along one edge of the grid
     coordinates :: Int -> (Int, Int)
-    coordinates light = ((dA Map.! light - dB Map.! light +n) `div` 2, (dA Map.! light + dB Map.! light - n) `div` 2)
+    coordinates light = ((a - b + n) `div` 2, (a + b - n) `div` 2)
+      where
+        a = fromFirst Map.! light
+        b = fromSecond Map.! light
     findTransform = case find vectorMatch transforms of
       Just result -> result
       Nothing -> error "Cannot solve problem"
