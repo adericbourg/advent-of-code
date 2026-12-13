@@ -37,13 +37,12 @@ distances graph node = go Map.empty (Set.singleton node) 0
             lightsAlreadyInDist = Map.keysSet dist'
 
 corners :: Map Int (Set Int) -> (Int, Int)
-corners graph = (firstCorner, secondCorner)
+corners graph = case cornerLights of
+  firstCorner : others -> (firstCorner, minimumBy (comparing (distances graph firstCorner Map.!)) others)
+  [] -> error "No corner found"
   where
     cornerConnections = 2
     cornerLights = Map.keys (Map.filter ((== cornerConnections) . Set.size) graph)
-    (firstCorner : others) = cornerLights
-    secondCorner = minimumBy (comparing (distancesFromFirst Map.!)) others
-    distancesFromFirst = distances graph firstCorner
 
 part2 :: Map Int (Set Int) -> (Int, Int)
 part2 graph = (fst refC1 + dx, snd refC1 + dy)
