@@ -30,8 +30,8 @@ part1 locations = resolve locations "SHOVEL"
 part2 :: [Equation] -> (Integer, Integer)
 part2 eqs = case reduction of
   [Equation names (x, y)] ->
-    let scale = names Map.! target
-     in (x `div` scale, y `div` scale)
+    let coefficient = names Map.! target
+     in (x `div` coefficient, y `div` coefficient)
   _ -> error "Cannot solve for X"
   where
     target = "X"
@@ -45,15 +45,17 @@ removeName name eqs = case partition hasName eqs of
   where
     hasName (Equation names _) = Map.member name names
 
+scale :: Integer -> Equation -> Equation
+scale k (Equation names (x, y)) = Equation (Map.map (* k) names) (k * x, k * y)
+
+add :: Equation -> Equation -> Equation
+add (Equation names (x, y)) (Equation names' (x', y')) = Equation (Map.filter (/= 0) (Map.unionWith (+) names names')) (x + x', y + y')
+
 eliminate :: String -> Equation -> Equation -> Equation
 eliminate name eq@(Equation names _) eq'@(Equation names' _) = add (scale p eq) (scale (-q) eq')
   where
     p = names' Map.! name
     q = names Map.! name
-    scale :: Integer -> Equation -> Equation
-    scale k (Equation names (x, y)) = Equation (Map.map (* k) names) (k * x, k * y)
-    add :: Equation -> Equation -> Equation
-    add (Equation names (x, y)) (Equation names' (x', y')) = Equation (Map.filter (/= 0) (Map.unionWith (+) names names')) (x + x', y + y')
 
 toEquation :: (String, Location) -> Equation
 toEquation (l, Coordinates c) = Equation (Map.fromList [(l, 1)]) c
