@@ -1,6 +1,7 @@
 module Main where
 
 import Aoc (readInputLines)
+import Control.Monad.RWS (MonadWriter (pass))
 import Data.List (stripPrefix)
 
 stepAt :: Int -> Int -> Int
@@ -11,11 +12,8 @@ sourceOf k n p = l + 2 * n - p
   where
     l = k + n * (n - 1) `div` 2
 
-part1 :: String -> Int -> Int -> String
-part1 seed start len = part2 seed start len
-
-part2 :: String -> Int -> Int -> String
-part2 seed start len = map charAt [start .. start + len - 1]
+password :: String -> Int -> Int -> String
+password seed start len = map charAt [start .. start + len - 1]
   where
     k = length seed
     charAt p
@@ -45,5 +43,5 @@ main = do
         [p1, p2, p3] -> (parseSeed p1, parseStart p2, parseLength p3)
         _ -> error "Invalid input"
   let offset = 100_000_000_000_000
-  print (part1 seed start len)
-  print (part2 seed (start + offset) len)
+  print (password seed start len)
+  print (password seed (start + offset) len)
