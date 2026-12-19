@@ -38,15 +38,15 @@ parseSeed s = case words s of
   _ -> error ("Invalid seed parameter: " ++ s)
 
 parseStart :: String -> Int
-parseStart s = parseIntParam "Password start:" s
+parseStart = parseIntParam "Password start:"
 
 parseLength :: String -> Int
-parseLength s = parseIntParam "Password length:" s
+parseLength = parseIntParam "Password length:"
 
 parseIntParam :: String -> String -> Int
 parseIntParam prefix s = case stripPrefix prefix s of
   Just value -> read value
-  _ -> error ("Invalid parameter '" ++ s ++ "' for prefix '" ++ prefix ++ "'")
+  Nothing -> error ("Invalid parameter '" ++ s ++ "' for prefix '" ++ prefix ++ "'")
 
 main :: IO ()
 main = do
@@ -54,6 +54,6 @@ main = do
   let (seed, start, len) = case input of
         [p1, p2, p3] -> (parseSeed p1, parseStart p2, parseLength p3)
         _ -> error "Invalid input"
-  let offset = 100000000000000
+  let offset = 100_000_000_000_000
   print (part1 seed start len)
   print (part2 seed (start + offset) len)
