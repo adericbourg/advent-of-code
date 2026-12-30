@@ -122,13 +122,13 @@ part1 :: Grid -> Int
 part1 = score . deduct
 
 traceEnd :: Grid -> Position -> Direction -> Position
-traceEnd grid position direction = case Map.lookup next grid of
+traceEnd grid coord direction = case Map.lookup next grid of
   Just Damaged -> next
   Just (Trace shape)
     | [exit] <- delete (opposite direction) (connections shape) -> traceEnd grid next exit
   _ -> error "Invalid path"
   where
-    next = neighborPosition direction position
+    next = neighborPosition direction coord
 
 closesLoop :: Grid -> Position -> Shape -> Bool
 closesLoop grid coord shape = case connections shape of
